@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="ops">
+  <aside class="card ops-nav">
+    <input type="search" class="filter" data-filter=".ops-nav a" placeholder="جستجوی عملیات…" aria-label="جستجوی عملیات">
+    {% for group, items in groups %}
+    <h3>{{ group }}</h3>
+    {% for n, t in items %}
+    <a href="{{ url_for('operations', name=n) }}" class="{{ 'active' if n == selected }}">{{ t }}</a>
+    {% endfor %}
+    {% endfor %}
+    {% if not groups %}<p class="empty">هیچ پروسیجری با پیشوند usp_ پیدا نشد.</p>{% endif %}
+  </aside>
+
+  <section class="ops-main">
+    {% if selected %}
+    <div class="card">
+      <div class="card-head">
+        <div><h2>{{ info[1] }}</h2><code class="muted">dbo.{{ selected }}</code></div>
+        <span class="badge tone-info">{{ info[0] }}</span>
+      </div>
+      {% if info[2] %}<p class="lead">{{ info[2] }}</p>{% endif %}
+      <form method="post" class="form" data-confirm="«{{ info[1] }}» اجرا شود؟">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <input type="hidden" name="name" value="{{ selected }}">
+        {% if params %}
+        <div class="fields">{% for p in params %}{{ m.param_field(p, values.get(p.name), opts) }}{% endfor %}</div>
+        <p class="muted small">پارامتر خالی ارسال نمی‌شود تا مقدار پیش‌فرض پروسیجر اعمال شود؛ اگر پارامتر الزامی خالی بماند، پیام خطا نمایش داده می‌شود.</p>
+        {% else %}<p class="muted">این عملیات پارامتری ندارد.</p>{% endif %}
+        <div class="form-actions"><button class="btn btn-primary">{{ m.icon('play') }} اجرا</button></div>
+      </form>
+    </div>
+    {% if results is not none %}
+    <div class="card">
+      <div class="card-head"><h2>{{ m.icon('check') }} نتیجه</h2></div>
+      {% for r in results %}{{ m.result_table(r) }}{% else %}<p class="muted">عملیات بدون خروجی جدولی با موفقیت انجام شد.</p>{% endfor %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="card hero">
+      {{ m.icon('bolt', 'icon hero-icon') }}
+      <h2>عملیات و فرایندهای کسب‌وکار</h2>
+      <p>همه کارها از طریق پروسیجرهای ذخیره‌شده انجام می‌شود تا قواعد (تراکنش، اعتبارسنجی، تریگرها) همیشه رعایت شوند.
+        یکی از عملیات‌های فهرست را انتخاب کنید؛ ورودی‌ها بر اساس نوع پارامترها و جدول‌های مرجع ساخته می‌شوند.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

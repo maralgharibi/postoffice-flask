@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card error-card">
+  <div class="error-head">{{ m.icon('alert', 'icon big-icon') }}<h2>{{ error.message }}</h2></div>
+  {% if error.kind in ('driver', 'config', 'connection') %}
+  <ol class="hints">
+    <li>SQL Server روشن و در دسترس باشد (پیش‌فرض: پورت 1433).</li>
+    <li>در فایل <code>.env</code> مقدار <code>DB_CONNECTION</code> درست باشد (نمونه در <code>.env.example</code>).</li>
+    <li>Microsoft ODBC Driver 18 for SQL Server نصب باشد (راهنما در <code>README.md</code>).</li>
+    <li>پایگاه داده با اجرای اسکریپت‌های <code>sql/01</code> تا <code>sql/05</code> به ترتیب ساخته شده باشد (<code>tools/deploy_sql.py</code>).</li>
+  </ol>
+  {% elif error.kind == 'missing' %}
+  <p>اسکریپت‌های پوشه <code>sql</code> را به ترتیب اجرا کنید و سپس دکمه زیر را بزنید.</p>
+  <form method="post" action="{{ url_for('refresh_metadata') }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <button class="btn btn-ghost">{{ m.icon('refresh') }} خواندن دوباره ساختار پایگاه داده</button>
+  </form>
+  {% endif %}
+  {% if error.detail %}
+  <details class="detail"><summary>جزئیات فنی</summary><pre dir="ltr">{{ error.detail }}</pre></details>
+  {% endif %}
+  <p><a class="btn btn-primary" href="{{ url_for('home') }}">بازگشت به داشبورد</a></p>
+</section>
+{% endblock %}

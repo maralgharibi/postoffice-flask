@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block content %}
+<p class="lead">همه نمودارها مستقیماً از نماهای پایگاه داده خوانده می‌شوند (بدون داده ساختگی). روی عنوان هر نمودار بزنید تا جدول کامل آن را ببینید.</p>
+
+<section class="kpis">
+  <div class="kpi"><span class="kpi-icon tone-ok">{{ m.icon('check') }}</span><span class="kpi-label">تحویل به‌موقع</span>
+    <strong>{{ sla_pct|fmt if sla_pct is not none else '—' }}{% if sla_pct is not none %}٪{% endif %}</strong>
+    <small>{{ sla.OnTime or 0 }} از {{ sla.Delivered }} مرسوله تحویل‌شده</small></div>
+  <div class="kpi"><span class="kpi-icon tone-info">{{ m.icon('clock') }}</span><span class="kpi-label">میانگین زمان تحویل</span>
+    <strong>{{ sla.AvgHours|fmt if sla.AvgHours is not none else '—' }}</strong><small>ساعت</small></div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2><a href="{{ url_for('data', name='v_ParcelFullDetails') }}">{{ m.icon('mail') }} مرسولات به تفکیک وضعیت</a></h2></div>
+    {{ m.hbars(status) }}
+  </section>
+  <section class="card">
+    <div class="card-head"><h2><a href="{{ url_for('data', name='v_ParcelServiceUsage') }}">{{ m.icon('truck') }} مرسولات به تفکیک سرویس</a></h2></div>
+    {{ m.hbars(service) }}
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2><a href="{{ url_for('data', name='v_MonthlyParcelStats') }}">{{ m.icon('chart') }} روند ماهانه مرسولات</a></h2></div>
+  {% if monthly %}
+  <div class="bars">
+    {% for it in monthly %}
+    <div class="bar-col" title="{{ it.value }} مرسوله · {{ it.row.Delivered }} تحویل‌شده">
+      <span class="bar-value">{{ it.value }}</span>
+      <span class="bar" data-height="{{ it.pct }}"></span>
+      <span class="bar-label">{{ (it.label|jalali)[:7] }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}<p class="empty">هنوز مرسوله‌ای ثبت نشده است.</p>{% endif %}
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2><a href="{{ url_for('data', name='v_OfficePerformance') }}">{{ m.icon('building') }} درآمد ادارات (ریال)</a></h2></div>
+    {{ m.hbars(offices, 'Revenue') }}
+  </section>
+  <section class="card">
+    <div class="card-head"><h2><a href="{{ url_for('data', name='v_PaymentMethodStats') }}">{{ m.icon('card') }} پرداخت موفق به تفکیک روش (ریال)</a></h2></div>
+    {{ m.hbars(methods, 'Revenue') }}
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2><a href="{{ url_for('data', name='v_CustomerActivity') }}">{{ m.icon('user') }} مشتریان برتر بر اساس پرداخت (ریال)</a></h2></div>
+    {{ m.hbars(customers, 'Revenue') }}
+  </section>
+  <section class="card">
+    <div class="card-head"><h2><a href="{{ url_for('data', name='v_ComplaintStatistics') }}">{{ m.icon('chat') }} شکایات به تفکیک کانال و اولویت</a></h2></div>
+    {{ m.hbars(complaints) }}
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2><a href="{{ url_for('data', name='v_KeyStatusSummary') }}">{{ m.icon('key') }} وضعیت کلیدها</a></h2></div>
+  {% for k in keys %}
+  <div class="occ">
+    <div class="occ-head"><span>{{ k.OfficeName }}</span><span class="muted">{{ k.TotalKeys }} کلید · {{ k.Lost }} مفقود</span></div>
+    <div class="stack" title="نزد مشتری {{ k.WithCustomer }} · نزد اداره {{ k.AtOffice }} · مفقود {{ k.Lost }}">
+      {% if k.TotalKeys %}
+      <span class="seg seg-rented" data-width="{{ (100 * k.WithCustomer / k.TotalKeys)|round(1) }}"></span>
+      <span class="seg seg-free" data-width="{{ (100 * k.AtOffice / k.TotalKeys)|round(1) }}"></span>
+      <span class="seg seg-broken" data-width="{{ (100 * k.Lost / k.TotalKeys)|round(1) }}"></span>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}<p class="empty">کلیدی ثبت نشده است.</p>{% endfor %}
+  <div class="legend"><span><i class="dot seg-rented"></i>نزد مشتری</span><span><i class="dot seg-free"></i>نزد اداره</span><span><i class="dot seg-broken"></i>مفقود</span></div>
+</section>
+{% endblock %}

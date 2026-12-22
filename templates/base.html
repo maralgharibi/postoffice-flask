@@ -1,0 +1,61 @@
+{% import 'macros.html' as m with context %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · سامانه اداره پست</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="منو">
+<aside class="sidebar">
+  <a class="brand" href="{{ url_for('home') }}">
+    <span class="brand-mark">{{ m.icon('mail') }}</span>
+    <span><strong>سامانه اداره پست</strong><small>PostOfficeDB · SQL Server</small></span>
+  </a>
+  <nav>
+    <a class="nav-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}">{{ m.icon('home') }} داشبورد</a>
+    <a class="nav-link {% if request.endpoint == 'track' %}active{% endif %}" href="{{ url_for('track') }}">{{ m.icon('route') }} رهگیری مرسوله</a>
+    <a class="nav-link {% if request.endpoint == 'operations' %}active{% endif %}" href="{{ url_for('operations') }}">{{ m.icon('bolt') }} عملیات و فرایندها</a>
+    <a class="nav-link {% if request.endpoint == 'analytics' %}active{% endif %}" href="{{ url_for('analytics') }}">{{ m.icon('chart') }} تحلیل و نمودارها</a>
+    {% set current = request.view_args.get('name') if request.view_args else None %}
+    <a class="nav-link {% if request.endpoint == 'reports_index' or current in reports %}active{% endif %}" href="{{ url_for('reports_index') }}">{{ m.icon('list') }} گزارش‌ها <span class="count">{{ reports|length }}</span></a>
+    <div class="nav-title">جداول پایه</div>
+    {% for group_title, group_icon, group_tables in menu %}
+    <details class="nav-group" {% if current in group_tables %}open{% endif %}>
+      <summary>{{ m.icon(group_icon) }} {{ group_title }}</summary>
+      {% for t in group_tables %}
+      <a class="nav-sub {% if current == t %}active{% endif %}" href="{{ url_for('data', name=t) }}">{{ tables[t] }}</a>
+      {% endfor %}
+    </details>
+    {% endfor %}
+
+  </nav>
+</aside>
+<label for="nav-toggle" class="scrim" aria-hidden="true"></label>
+<div class="shell">
+  <header class="topbar">
+    <label for="nav-toggle" class="icon-btn menu-btn" title="منو">{{ m.icon('menu') }}</label>
+    <div class="crumbs">{% block crumbs %}{% endblock %}<h1>{{ title }}</h1></div>
+    <form class="top-search" action="{{ url_for('track') }}" method="get" role="search">
+      {{ m.icon('search') }}<input name="code" placeholder="کد رهگیری، نام یا تلفن گیرنده…" aria-label="رهگیری">
+    </form>
+  </header>
+  <main class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="toasts">
+      {% for category, msg in messages %}
+      <div class="toast toast-{{ 'error' if category == 'error' else 'success' }}" role="alert">
+        {{ m.icon('alert' if category == 'error' else 'check') }}<span>{{ msg }}</span>
+        <button type="button" class="toast-close" aria-label="بستن">×</button>
+      </div>
+      {% endfor %}
+    </div>{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">پروژه درس پایگاه داده پیشرفته · Flask + SQL Server · قواعد کسب‌وکار در خود پایگاه داده اعمال می‌شوند</footer>
+</div>
+</body>
+</html>

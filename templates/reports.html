@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<p class="lead">همه نماهای (VIEW) پایگاه داده، گروه‌بندی‌شده. هر گزارش جستجو، مرتب‌سازی و صفحه‌بندی دارد.
+  برای نمودارها به <a class="link" href="{{ url_for('analytics') }}">تحلیل و نمودارها</a> بروید.</p>
+<div class="report-groups">
+  {% for title, icon, items in groups %}
+  <section class="card">
+    <div class="card-head"><h2>{{ m.icon(icon) }} {{ title }}</h2><span class="muted small">{{ items|length }} گزارش</span></div>
+    <ul class="report-list">
+      {% for view, name, desc, ok in items %}
+      <li>{% if ok %}<a href="{{ url_for('data', name=view) }}">{% else %}<span class="disabled" title="این نما هنوز در پایگاه داده ساخته نشده است">{% endif %}
+        <b>{{ name }}</b><span class="muted">{{ desc }}</span><code>{{ view }}</code>
+        {% if ok %}</a>{% else %}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

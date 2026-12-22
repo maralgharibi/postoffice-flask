@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="kpis">
+  <a class="kpi" href="{{ url_for('data', name='v_CustomerActivity') }}"><span class="kpi-icon tone-info">{{ m.icon('user') }}</span>
+    <span class="kpi-label">مشتریان</span><strong>{{ stats.Customers|fmt }}</strong>
+    <small>{{ stats.Offices }} اداره · {{ stats.Employees }} کارمند</small></a>
+  <a class="kpi" href="{{ url_for('data', name='v_ParcelFullDetails') }}"><span class="kpi-icon tone-ok">{{ m.icon('mail') }}</span>
+    <span class="kpi-label">مرسوله‌ها</span><strong>{{ stats.Parcels|fmt }}</strong>
+    <small>{{ stats.InTransit }} در حال ارسال · {{ stats.Delivered }} تحویل‌شده</small></a>
+  <a class="kpi" href="{{ url_for('data', name='v_ActiveRentals') }}"><span class="kpi-icon tone-warn">{{ m.icon('box') }}</span>
+    <span class="kpi-label">قراردادهای فعال</span><strong>{{ stats.ActiveRentals|fmt }}</strong>
+    <small>{{ stats.FreeBoxes }} صندوق آزاد از {{ stats.Boxes }}</small></a>
+  <a class="kpi" href="{{ url_for('data', name='v_OfficePerformance') }}"><span class="kpi-icon tone-ok">{{ m.icon('card') }}</span>
+    <span class="kpi-label">درآمد کل (ریال)</span><strong>{{ stats.Revenue|fmt('Revenue') }}</strong>
+    {% if stats.Outstanding is not none %}<small>مطالبات: {{ stats.Outstanding|fmt('Revenue') }}</small>{% endif %}</a>
+  <a class="kpi alert-kpi" href="{{ url_for('data', name='v_OverdueRentals') }}"><span class="kpi-icon tone-bad">{{ m.icon('clock') }}</span>
+    <span class="kpi-label">قرارداد سررسیدگذشته</span><strong>{{ stats.OverdueRentals }}</strong></a>
+  <a class="kpi alert-kpi" href="{{ url_for('data', name='v_DelayedParcels') if stats.DelayedParcels is not none else url_for('data', name='v_OpenComplaints') }}">
+    <span class="kpi-icon tone-bad">{{ m.icon('alert') }}</span>
+    <span class="kpi-label">مرسوله با تأخیر / شکایت باز</span>
+    <strong>{{ stats.DelayedParcels if stats.DelayedParcels is not none else '—' }} / {{ stats.OpenComplaints }}</strong></a>
+</section>
+
+{% if quick %}
+<section class="card">
+  <div class="card-head"><h2>{{ m.icon('bolt') }} عملیات سریع</h2><a class="link" href="{{ url_for('operations') }}">همه عملیات</a></div>
+  <div class="quick">
+    {% for t, i, p in quick %}
+    <a class="quick-item" href="{{ url_for('operations', name=p) }}">{{ m.icon(i) }}<span>{{ t }}</span></a>
+    {% endfor %}
+    <a class="quick-item" href="{{ url_for('track') }}">{{ m.icon('route') }}<span>رهگیری مرسوله</span></a>
+    <a class="quick-item" href="{{ url_for('add', name='Complaint') }}">{{ m.icon('plus') }}<span>ثبت شکایت</span></a>
+  </div>
+</section>
+{% endif %}
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2>{{ m.icon('box') }} وضعیت صندوق‌های پستی</h2>
+      {% if enhanced %}<a class="link" href="{{ url_for('data', name='v_OfficeBoxOccupancy') }}">گزارش PIVOT</a>{% endif %}</div>
+    {% for o in occupancy %}
+    <div class="occ">
+      <div class="occ-head"><span>{{ o.OfficeName }}</span><span class="muted">{{ o.RentedBoxes }} از {{ o.TotalBoxes }} اجاره‌شده
+        {% if o.OccupancyPercent is not none %}· {{ o.OccupancyPercent|fmt }}٪{% endif %}</span></div>
+      <div class="stack" title="آزاد {{ o.FreeBoxes }} · اجاره‌شده {{ o.RentedBoxes }} · خراب {{ o.BrokenBoxes }}">
+        {% if o.TotalBoxes %}
+        <span class="seg seg-rented" data-width="{{ (100 * o.RentedBoxes / o.TotalBoxes)|round(1) }}"></span>
+        <span class="seg seg-free" data-width="{{ (100 * o.FreeBoxes / o.TotalBoxes)|round(1) }}"></span>
+        <span class="seg seg-broken" data-width="{{ (100 * o.BrokenBoxes / o.TotalBoxes)|round(1) }}"></span>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}<p class="empty">هنوز اداره‌ای ثبت نشده است.</p>{% endfor %}
+    <div class="legend"><span><i class="dot seg-rented"></i>اجاره‌شده</span><span><i class="dot seg-free"></i>آزاد</span><span><i class="dot seg-broken"></i>خراب</span></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>{{ m.icon('chart') }} درآمد ماهانه</h2>
+      {% if monthly %}<a class="link" href="{{ url_for('data', name='v_MonthlyRevenue') }}">جزئیات</a>{% endif %}</div>
+    {% if monthly %}
+    <div class="bars">
+      {% for row in monthly %}
+      <div class="bar-col" title="{{ row.Revenue|fmt('Revenue') }} ریال · {{ row.PaymentCount }} پرداخت">
+        <span class="bar-value">{{ (row.Revenue / 1000000)|round(1) }}م</span>
+        <span class="bar" data-height="{{ (100 * row.Revenue / peak)|round(1) }}"></span>
+        <span class="bar-label">{{ (row.MonthStart|jalali)[:7] }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="muted small">مبالغ به میلیون ریال؛ ماه‌ها به تقویم شمسی.</p>
+    {% elif not enhanced %}
+    <p class="empty">برای نمودار درآمد ماهانه، فایل <code>sql/02_enhancements.sql</code> را اجرا کنید.</p>
+    {% else %}<p class="empty">هنوز پرداخت موفقی ثبت نشده است.</p>{% endif %}
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2>{{ m.icon('route') }} آخرین رویدادهای رهگیری</h2><a class="link" href="{{ url_for('data', name='TrackingEvent') }}">همه</a></div>
+    <ul class="feed">
+      {% for e in events %}
+      <li><a href="{{ url_for('track', code=e.ParcelID) }}">
+        <span class="feed-dot"></span>
+        <span class="feed-main"><b>{{ e.ParcelID }}</b> · {{ e.ReceiverName }}<br><span class="muted">{{ e.Status }}{% if e.Location %} — {{ e.Location }}{% endif %}</span></span>
+        <span class="feed-time">{{ e.EventDate|jalali }}<br>{{ e.EventTime|fmt }}</span></a></li>
+      {% else %}<li class="empty">رویدادی ثبت نشده است.</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="card">
+    <div class="card-head"><h2>{{ m.icon('chat') }} شکایات در انتظار پاسخ</h2><a class="link" href="{{ url_for('data', name='v_OpenComplaints') }}">همه</a></div>
+    <ul class="feed">
+      {% for c in complaints %}
+      <li><a href="{{ url_for('operations', name='usp_CloseComplaint', ComplaintID=c.ComplaintID) }}">
+        {{ m.badge(c.Priority) }}
+        <span class="feed-main"><b>{{ c.Subject }}</b><br><span class="muted">{{ c.Name }} · {{ c.FollowUpStatus }}</span></span>
+        <span class="feed-time">{{ c.RegisterDate|jalali }}</span></a></li>
+      {% else %}<li class="empty">شکایت بازی وجود ندارد.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

@@ -960,20 +960,9 @@ BEGIN
  END CATCH;
 END;
 GO
-/* 8. UI/UX proposal (not an executable UI)
-RTL Persian interface; currency Rial; Gregorian database dates with optional Persian display.
-Dashboard: v_PostOfficeStats, v_OfficeRevenue, v_OverdueRentals.
-Boxes: v_AvailableBoxes; maintenance and tariff forms call corresponding procedures.
-Rentals: customer/office/box/clerk selectors, start/end dates, fee; usp_CreateRental.
-Payments: usp_RegisterPayment; display v_RentalBalance; never display full bank secrets.
-Tracking: ParcelID search; v_ParcelDetails and v_LatestTracking; delivery form.
-Complaints: v_OpenComplaints; review and response forms.
-Employees: v_OfficeEmployees; manager-only salary and assignment forms.
-Roles proposed: administrator, manager, clerk, mailman, customer; implement authorization
-in application and SQL permissions before deployment. Do not grant public table access.
-Use parameterized calls, validation messages, confirmation for cancellation,
-keyboard navigation, accessible contrast and audit logging in the application.
-Limitations: customer subtype completeness requires an atomic application workflow;
-parcel tracking events are not automatically generated; add event recording workflow.
-No original UI was supplied. No live SQL Server execution was performed.
+/* 8. Next steps
+Run sql/02_enhancements.sql next (indexes, audit log, automatic parcel tracking,
+atomic registration procedures, analytical views and reports), then optionally
+sql/03_sample_data.sql for demonstration data. The web UI lives in app.py and
+templates/; documentation (Persian) is in docs/.
 */

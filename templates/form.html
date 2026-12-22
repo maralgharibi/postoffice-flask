@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block crumbs %}<a class="crumb" href="{{ url_for('data', name=name) }}">{{ m.icon('arrow') }} {{ tables[name] }}</a>{% endblock %}
+{% block content %}
+<section class="card form-card">
+  {% if mode == 'edit' %}
+  <div class="key-strip">
+    {% for k in keys %}<span><small>{{ k.label }}</small><b>{{ values[k.name]|fmt }}</b></span>{% endfor %}
+  </div>
+  {% endif %}
+  <form method="post" class="form" novalidate>
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    {% if mode == 'edit' %}{% for k, v in key.items() %}<input type="hidden" name="{{ k }}" value="{{ v|input_value('text') }}">{% endfor %}{% endif %}
+    <div class="fields">
+      {% for c in cols %}{{ m.column_field(c, values.get(c.name), opts) }}{% endfor %}
+    </div>
+    <p class="muted small">فیلدهای ستاره‌دار الزامی‌اند. فیلد خالی یعنی مقدار پیش‌فرض یا NULL. تاریخ‌ها میلادی (YYYY-MM-DD) هستند؛
+      قواعد (محدوده‌ها، یکتایی، کلید خارجی و تریگرها) در خود پایگاه داده بررسی می‌شوند.</p>
+    <div class="form-actions">
+      <button class="btn btn-primary">{{ m.icon('check') }} {{ 'ذخیره تغییرات' if mode == 'edit' else 'ثبت' }}</button>
+      <a class="btn btn-ghost" href="{{ url_for('data', name=name) }}">انصراف</a>
+    </div>
+  </form>
+  {% if mode == 'edit' %}
+  <form method="post" action="{{ url_for('delete', name=name) }}" class="danger-zone" data-confirm="این رکورد حذف شود؟ این کار برگشت‌پذیر نیست.">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    {% for k, v in key.items() %}<input type="hidden" name="{{ k }}" value="{{ v|input_value('text') }}">{% endfor %}
+    <button class="btn btn-danger">{{ m.icon('trash') }} حذف این رکورد</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

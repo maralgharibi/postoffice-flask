@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card track-search">
+  <form method="get" class="search big">
+    {{ m.icon('search') }}
+    <input name="code" value="{{ code }}" placeholder="کد رهگیری (مثلاً IR…)، نام گیرنده یا فرستنده، تلفن" autofocus aria-label="کد رهگیری">
+    <button class="btn btn-primary">رهگیری</button>
+  </form>
+</section>
+
+{% if parcel %}
+{% set back = url_for('track', code=parcel.ParcelID) %}
+<div class="grid-2 track-grid">
+  <section class="card">
+    <div class="card-head">
+      <div><h2 class="mono">{{ parcel.ParcelID }}</h2><span class="muted">{{ kind[0] if kind else 'مرسوله' }} · {{ parcel.ServiceType }}</span></div>
+      {{ m.badge(parcel.Status) }}
+    </div>
+    <ol class="steps">
+      {% set order = ['ثبت‌شده', 'در حال ارسال', 'تحویل‌شده'] %}
+      {% set pos = order.index(parcel.Status) if parcel.Status in order else 1 %}
+      {% for s in order %}
+      <li class="{{ 'done' if loop.index0 < pos or (loop.index0 == pos and parcel.Status != 'برگشتی') }} {{ 'returned' if parcel.Status == 'برگشتی' and loop.index0 == 1 }}">
+        <span>{{ s if not (parcel.Status == 'برگشتی' and loop.index0 == 2) else 'برگشتی' }}</span></li>
+      {% endfor %}
+    </ol>
+    <dl class="facts">
+      <div><dt>فرستنده</dt><dd>{{ parcel.SenderName }}</dd></div>
+      <div><dt>گیرنده</dt><dd>{{ parcel.ReceiverName }}</dd></div>
+      <div><dt>تلفن گیرنده</dt><dd>{{ parcel.ReceiverPhone|fmt }}</dd></div>
+      <div><dt>کد پستی مقصد</dt><dd>{{ parcel.ReceiverPostalCode|fmt }}</dd></div>
+      <div><dt>وزن</dt><dd>{{ parcel.Weight|fmt }} کیلوگرم</dd></div>
+      <div><dt>ارزش اظهارشده</dt><dd>{{ parcel.DeclaredValue|fmt('Amount') }} ریال</dd></div>
+      <div><dt>اولویت</dt><dd>{{ m.badge(parcel.Priority) }}</dd></div>
+      <div><dt>تاریخ ارسال</dt><dd>{{ parcel.SendDate|fmt }} <small class="jalali">{{ parcel.SendDate|jalali }}</small></dd></div>
+      {% if parcel.DeliveryTime %}
+      <div><dt>زمان تحویل</dt><dd>{{ parcel.DeliveryTime|fmt }}</dd></div>
+      <div><dt>تحویل‌گیرنده</dt><dd>{{ parcel.ReceivedBy|fmt }}</dd></div>
+      <div><dt>صندوق مقصد</dt><dd>اداره {{ parcel.OfficeID }} · صندوق {{ parcel.BoxNo }}</dd></div>
+      {% endif %}
+      {% if kind %}{% for k, v in kind[1].items() %}<div><dt>{{ label(k) }}</dt><dd>{{ v|fmt }}</dd></div>{% endfor %}{% endif %}
+    </dl>
+
+    <div class="actions-panel">
+      <h3>اقدام بعدی</h3>
+      {% if parcel.Status == 'ثبت‌شده' and 'usp_DispatchParcel' in procs %}
+      <form method="post" action="{{ url_for('run', name='usp_DispatchParcel') }}" data-confirm="مرسوله ارسال شود؟">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="next" value="{{ back }}">
+        <input type="hidden" name="ParcelID" value="{{ parcel.ParcelID }}">
+        <button class="btn btn-primary">{{ m.icon('truck') }} ارسال (در حال ارسال)</button>
+      </form>
+      {% elif parcel.Status == 'در حال ارسال' %}
+      {% if 'usp_DeliverParcel' in procs %}
+      <form method="post" action="{{ url_for('run', name='usp_DeliverParcel') }}" class="form compact">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="next" value="{{ back }}">
+        <input type="hidden" name="ParcelID" value="{{ parcel.ParcelID }}">
+        <div class="fields">
+          <div class="field"><label for="f-MailmanID">نامه‌رسان<b class="req">*</b></label>{{ m.input_for('MailmanID', 'number', None, True, [], deliver_opts.MailmanID) }}</div>
+          <div class="field"><label for="f-OfficeID">اداره مقصد<b class="req">*</b></label>{{ m.input_for('OfficeID', 'number', parcel.OfficeID, True, [], deliver_opts.OfficeID) }}</div>
+          <div class="field"><label for="f-BoxNo">شماره صندوق مقصد<b class="req">*</b></label>{{ m.input_for('BoxNo', 'number', None, True) }}</div>
+          <div class="field"><label for="f-ReceivedBy">تحویل‌گیرنده<b class="req">*</b></label>{{ m.input_for('ReceivedBy', 'text', parcel.ReceiverName, True, maxlength=100) }}</div>
+        </div>
+        <button class="btn btn-primary">{{ m.icon('check') }} ثبت تحویل</button>
+      </form>
+      {% endif %}
+      {% if 'usp_ReturnParcel' in procs %}
+      <form method="post" action="{{ url_for('run', name='usp_ReturnParcel') }}" data-confirm="مرسوله برگشتی ثبت شود؟">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="next" value="{{ back }}">
+        <input type="hidden" name="ParcelID" value="{{ parcel.ParcelID }}">
+        <button class="btn btn-danger-ghost">{{ m.icon('arrow') }} برگشت به فرستنده</button>
+      </form>
+      {% endif %}
+      {% else %}
+      <p class="muted">این مرسوله به وضعیت پایانی ({{ parcel.Status }}) رسیده است.</p>
+      {% endif %}
+      <a class="btn btn-ghost" href="{{ url_for('add', name='Complaint', ParcelID=parcel.ParcelID, CustomerID=parcel.SenderID) }}">{{ m.icon('chat') }} ثبت شکایت برای این مرسوله</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>{{ m.icon('route') }} تاریخچه رهگیری</h2><span class="muted">{{ events|length }} رویداد</span></div>
+    <ol class="timeline">
+      {% for e in events %}
+      <li class="{{ 'latest' if loop.first }}">
+        <span class="tl-dot"></span>
+        <div><b>{{ e.Status }}</b>{% if e.Location %}<span class="muted"> — {{ e.Location }}</span>{% endif %}
+          {% if e.Description %}<p>{{ e.Description }}</p>{% endif %}
+          <small class="muted">#{{ e.EventNo }} · {{ e.EventDate|jalali }} ({{ e.EventDate|fmt }}) · {{ e.EventTime|fmt }}</small></div>
+      </li>
+      {% else %}<li class="empty">برای این مرسوله رویدادی ثبت نشده است.</li>{% endfor %}
+    </ol>
+    {% if 'usp_AddTrackingEvent' in procs %}
+    <details class="add-event">
+      <summary>{{ m.icon('plus') }} ثبت رویداد دستی</summary>
+      <form method="post" action="{{ url_for('run', name='usp_AddTrackingEvent') }}" class="form compact">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="next" value="{{ back }}">
+        <input type="hidden" name="ParcelID" value="{{ parcel.ParcelID }}">
+        <div class="fields">
+          <div class="field"><label for="f-Status">عنوان رویداد<b class="req">*</b></label>{{ m.input_for('Status', 'text', None, True, maxlength=50, placeholder='مثلاً: رسید به مرکز مبادلات') }}</div>
+          <div class="field"><label for="f-Location">مکان</label>{{ m.input_for('Location', 'text', None, maxlength=100) }}</div>
+          <div class="field wide"><label for="f-Description">توضیحات</label>{{ m.input_for('Description', 'text', None, maxlength=500) }}</div>
+        </div>
+        <button class="btn btn-primary">ثبت رویداد</button>
+      </form>
+    </details>
+    {% endif %}
+    {% if complaints %}
+    <h3 class="sub">شکایات مرتبط</h3>
+    <ul class="feed">{% for c in complaints %}
+      <li><a href="{{ url_for('operations', name='usp_CloseComplaint', ComplaintID=c.ComplaintID) }}">{{ m.badge(c.FollowUpStatus) }}
+        <span class="feed-main">#{{ c.ComplaintID }} · {{ c.Subject }}</span>{{ m.badge(c.Priority) }}</a></li>{% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+</div>
+
+{% elif code %}
+<section class="card">
+  {% if matches %}
+  <div class="card-head"><h2>نتایج جستجو برای «{{ code }}»</h2><span class="muted">{{ matches|length }} مورد</span></div>
+  {% set result = {'columns': ['ParcelID', 'ReceiverName', 'SenderName', 'Status', 'SendDate']} %}
+  <div class="table-wrap"><table class="data">
+    <thead><tr>{% for c in result.columns %}<th>{{ label(c) }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for p in matches %}<tr>
+      <td><a class="ref mono" href="{{ url_for('track', code=p.ParcelID) }}">{{ p.ParcelID }}</a></td>
+      <td>{{ p.ReceiverName }}</td><td>{{ p.SenderName }}</td><td>{{ m.badge(p.Status) }}</td><td>{{ m.cell(p.SendDate, 'SendDate') }}</td>
+    </tr>{% endfor %}</tbody></table></div>
+  {% else %}
+  <p class="empty">مرسوله‌ای با «{{ code }}» پیدا نشد.</p>
+  {% endif %}
+</section>
+
+{% else %}
+<section class="card">
+  <div class="card-head"><h2>آخرین مرسوله‌های ثبت‌شده</h2>
+    {% if 'usp_RegisterParcel' in procs %}<a class="btn btn-primary" href="{{ url_for('operations', name='usp_RegisterParcel') }}">{{ m.icon('plus') }} ثبت مرسوله</a>{% endif %}</div>
+  <ul class="feed">
+    {% for p in recent %}
+    <li><a href="{{ url_for('track', code=p.ParcelID) }}">{{ m.badge(p.Status) }}
+      <span class="feed-main"><b class="mono">{{ p.ParcelID }}</b><br><span class="muted">{{ p.SenderName }} ← {{ p.ReceiverName }}</span></span>
+      <span class="feed-time">{{ p.SendDate|jalali }}</span></a></li>
+    {% else %}<li class="empty">هنوز مرسوله‌ای ثبت نشده است.</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

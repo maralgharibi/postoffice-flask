@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block crumbs %}<span class="crumb">{{ 'گزارش' if is_report else 'مدیریت اطلاعات' }} · <code>dbo.{{ name }}</code></span>{% endblock %}
+{% block content %}
+<section class="card">
+  <div class="toolbar">
+    <form class="search" method="get">
+      {{ m.icon('search') }}
+      <input name="q" value="{{ q }}" placeholder="جستجو در همه ستون‌ها…" aria-label="جستجو">
+      <input type="hidden" name="sort" value="{{ sort }}"><input type="hidden" name="dir" value="{{ direction }}">
+      <button class="btn btn-ghost">جستجو</button>
+      {% if q %}<a class="btn btn-ghost" href="{{ url_for('data', name=name) }}">پاک کردن</a>{% endif %}
+    </form>
+    <span class="count">{{ total|fmt }} رکورد</span>
+    {% if editable %}<a class="btn btn-primary" href="{{ url_for('add', name=name) }}">{{ m.icon('plus') }} ثبت رکورد جدید</a>{% endif %}
+  </div>
+
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr>
+        {% for c in cols %}
+        {% set active = sort == c.name %}
+        <th><a href="{{ page_url(sort=c.name, dir='desc' if active and direction == 'asc' else 'asc', page=1) }}" class="{{ 'sorted ' ~ direction if active }}">
+          {{ c.label }}{% if c.pk %} <span class="pk" title="کلید اصلی">🔑</span>{% endif %}</a></th>
+        {% endfor %}
+        {% if editable or name in ('Parcel', 'TrackingEvent', 'v_ParcelDetails', 'v_LatestTracking') %}<th class="actions-col">عملیات</th>{% endif %}
+      </tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          {% for c in cols %}{% set v = r.cells[loop.index0] %}
+          <td>{% if c.ref_table and v is not none %}<a class="ref" href="{{ url_for('data', name=c.ref_table, q=v) }}">{{ m.cell(v, c.name) }}</a>
+              {% else %}{{ m.cell(v, c.name) }}{% endif %}</td>
+          {% endfor %}
+          {% if editable or name in ('Parcel', 'TrackingEvent', 'v_ParcelDetails', 'v_LatestTracking') %}
+          <td class="actions">
+            {% if 'ParcelID' in r['values'] %}<a class="icon-btn" title="رهگیری" href="{{ url_for('track', code=r['values'].ParcelID) }}">{{ m.icon('route') }}</a>{% endif %}
+            {% if r.key %}
+            <a class="icon-btn" title="ویرایش" href="{{ url_for('edit', name=name, **r.key) }}">{{ m.icon('edit') }}</a>
+            <form method="post" action="{{ url_for('delete', name=name) }}" class="inline" data-confirm="این رکورد حذف شود؟ این کار برگشت‌پذیر نیست.">
+              <input type="hidden" name="csrf" value="{{ session.csrf }}">
+              <input type="hidden" name="next" value="{{ request.full_path }}">
+              {% for k, v in r.key.items() %}<input type="hidden" name="{{ k }}" value="{{ v|input_value('text') }}">{% endfor %}
+              <button class="icon-btn danger" title="حذف">{{ m.icon('trash') }}</button>
+            </form>
+            {% endif %}
+          </td>
+          {% endif %}
+        </tr>
+      {% else %}
+        <tr><td class="empty" colspan="{{ cols|length + 1 }}">{{ 'نتیجه‌ای برای «' ~ q ~ '» پیدا نشد.' if q else 'هنوز رکوردی ثبت نشده است.' }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if pages > 1 %}
+  <nav class="pager" aria-label="صفحه‌بندی">
+    {% if page > 1 %}<a class="btn btn-ghost" href="{{ page_url(page=page - 1) }}">قبلی</a>{% endif %}
+    <span>صفحه {{ page }} از {{ pages }}</span>
+    {% if page < pages %}<a class="btn btn-ghost" href="{{ page_url(page=page + 1) }}">بعدی</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}
