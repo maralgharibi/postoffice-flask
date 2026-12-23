@@ -83,18 +83,6 @@ sudo apt-get update && sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18 unixodb
 
 درایور ODBC 18 را از سایت مایکروسافت نصب کنید، در `.env` از گزینه `Trusted_Connection=yes` استفاده کنید (نمونه در `.env.example`) و دستورات بالا را با `.venv\Scripts\python` اجرا کنید. اسکریپت‌ها را می‌توانید در SSMS هم به همان ترتیب اجرا کنید.
 
-## پایگاه داده روی سیستم شخصی، برنامه روی سرور (تونل SSH)
-
-وقتی SQL Server روی لپ‌تاپ است و برنامه روی سرور اجرا می‌شود، از روی لپ‌تاپ یک تونل دوطرفه بسازید:
-
-```bash
-ssh -R 1433:127.0.0.1:1433 -L 5000:127.0.0.1:5000 user@server
-```
-
-- `-R 1433` پورت SQL Server لپ‌تاپ را روی `127.0.0.1:1433` سرور در دسترس می‌گذارد (در `.env` سرور: `SERVER=tcp:127.0.0.1,1433`).
-- `-L 5000` رابط کاربری سرور را روی `http://localhost:5000` لپ‌تاپ باز می‌کند.
-
-هر دو سرویس فقط روی 127.0.0.1 گوش می‌دهند و به اینترنت باز نیستند.
 
 ## آزمون‌ها
 
@@ -118,5 +106,4 @@ ssh -R 1433:127.0.0.1:1433 -L 5000:127.0.0.1:5000 user@server
 - [`docs/architecture.md`](docs/architecture.md) — معماری، جداول، روابط و نمودار ER
 - [`docs/database_objects.md`](docs/database_objects.md) — نوع‌ها، RULE، توابع، نماها، رویه‌ها، تریگرها، ایندکس‌ها و پرس‌وجوهای پیشرفته
 - [`docs/transactions.md`](docs/transactions.md) — تراکنش‌ها و ACID
-- [`docs/demo_scenario.md`](docs/demo_scenario.md) — سناریوی نمایش پروژه
 - [`docs/compliance.md`](docs/compliance.md) — جدول انطباق با معیارهای درس
