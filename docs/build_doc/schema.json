@@ -1,0 +1,1465 @@
+{
+ "Province": {
+  "cols": [
+   {
+    "name": "ProvinceName",
+    "type": "NVARCHAR(50)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "AreaCode",
+    "type": "VARCHAR(4)",
+    "null": "NOT NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT PK_Province PRIMARY KEY (ProvinceName)",
+   "CONSTRAINT UQ_Province_AreaCode UNIQUE (AreaCode)",
+   "CONSTRAINT CK_Province_AreaCode CHECK (AreaCode NOT LIKE '%[^0-9]%')"
+  ]
+ },
+ "Region": {
+  "cols": [
+   {
+    "name": "RegionID",
+    "type": "INT IDENTITY(1,1)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "RegionName",
+    "type": "NVARCHAR(100)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "ProvinceName",
+    "type": "NVARCHAR(50)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "CenterCity",
+    "type": "NVARCHAR(50)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "CoverageArea",
+    "type": "DECIMAL(10,2)",
+    "null": "NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT PK_Region PRIMARY KEY (RegionID)",
+   "CONSTRAINT UQ_Region_Name UNIQUE (RegionName, ProvinceName)",
+   "CONSTRAINT FK_Region_Province FOREIGN KEY (ProvinceName) REFERENCES Province(ProvinceName)",
+   "CONSTRAINT CK_Region_CoverageArea CHECK (CoverageArea > 0)"
+  ]
+ },
+ "PostalAddress": {
+  "cols": [
+   {
+    "name": "PostalCode",
+    "type": "CHAR(10)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "City",
+    "type": "NVARCHAR(50)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Street",
+    "type": "NVARCHAR(100)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "BuildingNo",
+    "type": "NVARCHAR(10)",
+    "null": "NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT PK_PostalAddress PRIMARY KEY (PostalCode)",
+   "CONSTRAINT CK_PostalAddress_PC CHECK (PostalCode COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^0-9]%' AND LEN(PostalCode)=10)"
+  ]
+ },
+ "PostOffice": {
+  "cols": [
+   {
+    "name": "OfficeID",
+    "type": "INT IDENTITY(1,1)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "OfficeName",
+    "type": "NVARCHAR(100)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Email",
+    "type": "VARCHAR(100)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "OfficeType",
+    "type": "NVARCHAR(20)",
+    "null": "NOT NULL",
+    "default": "N'شعبه'"
+   },
+   {
+    "name": "FoundedDate",
+    "type": "DATE",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "PostalCode",
+    "type": "CHAR(10)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "OpenTime",
+    "type": "TIME(0)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "CloseTime",
+    "type": "TIME(0)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "BoxCapacity",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": "0"
+   },
+   {
+    "name": "RegionID",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "ManagerID",
+    "type": "INT",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "ManageStartDate",
+    "type": "DATE",
+    "null": "NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT DF_PostOffice_Type DEFAULT N'شعبه'",
+   "CONSTRAINT DF_PostOffice_BoxCap DEFAULT 0",
+   "CONSTRAINT PK_PostOffice PRIMARY KEY (OfficeID)",
+   "CONSTRAINT FK_PostOffice_Address FOREIGN KEY (PostalCode) REFERENCES PostalAddress(PostalCode)",
+   "CONSTRAINT FK_PostOffice_Region FOREIGN KEY (RegionID) REFERENCES Region(RegionID)",
+   "CONSTRAINT CK_PostOffice_Type CHECK (OfficeType IN (N'مرکزی', N'شعبه', N'باجه'))",
+   "CONSTRAINT CK_PostOffice_Hours CHECK (CloseTime > OpenTime)",
+   "CONSTRAINT CK_PostOffice_BoxCap CHECK (BoxCapacity >= 0)",
+   "CONSTRAINT CK_PostOffice_Manager CHECK ((ManagerID IS NULL AND ManageStartDate IS NULL) OR (ManagerID IS NOT NULL AND ManageStartDate IS NOT NULL))"
+  ]
+ },
+ "PostOffice_Phone": {
+  "cols": [
+   {
+    "name": "OfficeID",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Phone",
+    "type": "VARCHAR(15)",
+    "null": "NOT NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT PK_PostOffice_Phone PRIMARY KEY (OfficeID, Phone)",
+   "CONSTRAINT FK_PostOfficePhone_Office FOREIGN KEY (OfficeID) REFERENCES PostOffice(OfficeID) ON DELETE CASCADE",
+   "CONSTRAINT CK_PostOfficePhone_Phone CHECK (Phone NOT LIKE '%[^0-9+]%')"
+  ]
+ },
+ "Employee": {
+  "cols": [
+   {
+    "name": "EmpID",
+    "type": "INT IDENTITY(1,1)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "FirstName",
+    "type": "NVARCHAR(50)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "LastName",
+    "type": "NVARCHAR(50)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "NationalID",
+    "type": "CHAR(10)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "BirthDate",
+    "type": "DATE",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "Gender",
+    "type": "NVARCHAR(3)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "Salary",
+    "type": "DECIMAL(15,0)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "HireDate",
+    "type": "DATE",
+    "null": "NOT NULL",
+    "default": "CAST(GETDATE() AS DATE)"
+   },
+   {
+    "name": "Email",
+    "type": "VARCHAR(100)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "PostalCode",
+    "type": "CHAR(10)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "Education",
+    "type": "NVARCHAR(50)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "ContractType",
+    "type": "NVARCHAR(20)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "OfficeID",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "WorkStartDate",
+    "type": "DATE",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "Position",
+    "type": "NVARCHAR(50)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "SupervisorID",
+    "type": "INT",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "SupervisionStartDate",
+    "type": "DATE",
+    "null": "NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT DF_Employee_HireDate DEFAULT CAST(GETDATE() AS DATE)",
+   "CONSTRAINT PK_Employee PRIMARY KEY (EmpID)",
+   "CONSTRAINT UQ_Employee_NationalID UNIQUE (NationalID)",
+   "CONSTRAINT FK_Employee_Address FOREIGN KEY (PostalCode) REFERENCES PostalAddress(PostalCode)",
+   "CONSTRAINT FK_Employee_Office FOREIGN KEY (OfficeID) REFERENCES PostOffice(OfficeID)",
+   "CONSTRAINT FK_Employee_Supervisor FOREIGN KEY (SupervisorID) REFERENCES Employee(EmpID)",
+   "CONSTRAINT CK_Employee_NationalID CHECK (NationalID COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^0-9]%' AND LEN(NationalID)=10)",
+   "CONSTRAINT CK_Employee_Gender CHECK (Gender IN (N'مرد', N'زن'))",
+   "CONSTRAINT CK_Employee_Salary CHECK (Salary > 0)",
+   "CONSTRAINT CK_Employee_Contract CHECK (ContractType IN (N'رسمی', N'پیمانی', N'قراردادی'))",
+   "CONSTRAINT CK_Employee_Dates CHECK (BirthDate < HireDate)",
+   "CONSTRAINT CK_Employee_SelfSup CHECK (SupervisorID <> EmpID)"
+  ]
+ },
+ "Employee_Phone": {
+  "cols": [
+   {
+    "name": "EmpID",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Phone",
+    "type": "VARCHAR(15)",
+    "null": "NOT NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT PK_Employee_Phone PRIMARY KEY (EmpID, Phone)",
+   "CONSTRAINT FK_EmployeePhone_Emp FOREIGN KEY (EmpID) REFERENCES Employee(EmpID) ON DELETE CASCADE",
+   "CONSTRAINT CK_EmployeePhone_Phone CHECK (Phone NOT LIKE '%[^0-9+]%')"
+  ]
+ },
+ "Manager": {
+  "cols": [
+   {
+    "name": "EmpID",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "AppointDate",
+    "type": "DATE",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "ManagementLevel",
+    "type": "NVARCHAR(20)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "ManagementBonus",
+    "type": "DECIMAL(15,0)",
+    "null": "NOT NULL",
+    "default": "0"
+   }
+  ],
+  "cons": [
+   "CONSTRAINT DF_Manager_Bonus DEFAULT 0",
+   "CONSTRAINT PK_Manager PRIMARY KEY (EmpID)",
+   "CONSTRAINT FK_Manager_Emp FOREIGN KEY (EmpID) REFERENCES Employee(EmpID) ON DELETE CASCADE",
+   "CONSTRAINT CK_Manager_Bonus CHECK (ManagementBonus >= 0)"
+  ]
+ },
+ "Clerk": {
+  "cols": [
+   {
+    "name": "EmpID",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "CounterNo",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "WorkShift",
+    "type": "NVARCHAR(5)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "AccessLevel",
+    "type": "TINYINT",
+    "null": "NOT NULL",
+    "default": "1"
+   }
+  ],
+  "cons": [
+   "CONSTRAINT DF_Clerk_Access DEFAULT 1",
+   "CONSTRAINT PK_Clerk PRIMARY KEY (EmpID)",
+   "CONSTRAINT FK_Clerk_Emp FOREIGN KEY (EmpID) REFERENCES Employee(EmpID) ON DELETE CASCADE",
+   "CONSTRAINT CK_Clerk_Counter CHECK (CounterNo > 0)",
+   "CONSTRAINT CK_Clerk_Shift CHECK (WorkShift IN (N'صبح', N'عصر', N'شب'))",
+   "CONSTRAINT CK_Clerk_Access CHECK (AccessLevel BETWEEN 1 AND 5)"
+  ]
+ },
+ "VehicleModel": {
+  "cols": [
+   {
+    "name": "Model",
+    "type": "NVARCHAR(50)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Type",
+    "type": "NVARCHAR(20)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Capacity",
+    "type": "DECIMAL(8,2)",
+    "null": "NOT NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT PK_VehicleModel PRIMARY KEY (Model)",
+   "CONSTRAINT CK_VehicleModel_Type CHECK (Type IN (N'موتورسیکلت', N'خودرو', N'وانت', N'کامیون'))",
+   "CONSTRAINT CK_VehicleModel_Cap CHECK (Capacity > 0)"
+  ]
+ },
+ "Vehicle": {
+  "cols": [
+   {
+    "name": "PlateNo",
+    "type": "NVARCHAR(20)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Model",
+    "type": "NVARCHAR(50)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "ManufactureYear",
+    "type": "SMALLINT",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "Color",
+    "type": "NVARCHAR(20)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "Mileage",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": "0"
+   },
+   {
+    "name": "InsuranceExpiry",
+    "type": "DATE",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "Status",
+    "type": "NVARCHAR(15)",
+    "null": "NOT NULL",
+    "default": "N'فعال'"
+   }
+  ],
+  "cons": [
+   "CONSTRAINT DF_Vehicle_Mileage DEFAULT 0",
+   "CONSTRAINT DF_Vehicle_Status DEFAULT N'فعال'",
+   "CONSTRAINT PK_Vehicle PRIMARY KEY (PlateNo)",
+   "CONSTRAINT FK_Vehicle_Model FOREIGN KEY (Model) REFERENCES VehicleModel(Model)",
+   "CONSTRAINT CK_Vehicle_Year CHECK (ManufactureYear BETWEEN 1980 AND 2100)",
+   "CONSTRAINT CK_Vehicle_Mileage CHECK (Mileage >= 0)",
+   "CONSTRAINT CK_Vehicle_Status CHECK (Status IN (N'فعال', N'در تعمیر', N'از رده خارج'))"
+  ]
+ },
+ "Mailman": {
+  "cols": [
+   {
+    "name": "EmpID",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "LicenseNo",
+    "type": "VARCHAR(20)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "LicenseExpiry",
+    "type": "DATE",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "DeliveryArea",
+    "type": "NVARCHAR(100)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "PlateNo",
+    "type": "NVARCHAR(20)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "VehicleAssignDate",
+    "type": "DATE",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "StartKm",
+    "type": "INT",
+    "null": "NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT PK_Mailman PRIMARY KEY (EmpID)",
+   "CONSTRAINT UQ_Mailman_License UNIQUE (LicenseNo)",
+   "CONSTRAINT FK_Mailman_Emp FOREIGN KEY (EmpID) REFERENCES Employee(EmpID) ON DELETE CASCADE",
+   "CONSTRAINT FK_Mailman_Vehicle FOREIGN KEY (PlateNo) REFERENCES Vehicle(PlateNo)",
+   "CONSTRAINT CK_Mailman_StartKm CHECK (StartKm >= 0)"
+  ]
+ },
+ "Customer": {
+  "cols": [
+   {
+    "name": "CustomerID",
+    "type": "INT IDENTITY(1,1)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Name",
+    "type": "NVARCHAR(150)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "CustomerType",
+    "type": "NVARCHAR(10)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Email",
+    "type": "VARCHAR(100)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "PostalCode",
+    "type": "CHAR(10)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "JoinDate",
+    "type": "DATE",
+    "null": "NOT NULL",
+    "default": "CAST(GETDATE() AS DATE)"
+   }
+  ],
+  "cons": [
+   "CONSTRAINT DF_Customer_JoinDate DEFAULT CAST(GETDATE() AS DATE)",
+   "CONSTRAINT PK_Customer PRIMARY KEY (CustomerID)",
+   "CONSTRAINT FK_Customer_Address FOREIGN KEY (PostalCode) REFERENCES PostalAddress(PostalCode)",
+   "CONSTRAINT CK_Customer_Type CHECK (CustomerType IN (N'حقیقی', N'حقوقی'))"
+  ]
+ },
+ "Customer_Phone": {
+  "cols": [
+   {
+    "name": "CustomerID",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Phone",
+    "type": "VARCHAR(15)",
+    "null": "NOT NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT PK_Customer_Phone PRIMARY KEY (CustomerID, Phone)",
+   "CONSTRAINT FK_CustomerPhone_Cust FOREIGN KEY (CustomerID) REFERENCES Customer(CustomerID) ON DELETE CASCADE",
+   "CONSTRAINT CK_CustomerPhone_Phone CHECK (Phone NOT LIKE '%[^0-9+]%')"
+  ]
+ },
+ "IndividualCustomer": {
+  "cols": [
+   {
+    "name": "CustomerID",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "NationalID",
+    "type": "CHAR(10)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "BirthDate",
+    "type": "DATE",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "Gender",
+    "type": "NVARCHAR(3)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "FatherName",
+    "type": "NVARCHAR(50)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "Occupation",
+    "type": "NVARCHAR(50)",
+    "null": "NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT PK_IndividualCustomer PRIMARY KEY (CustomerID)",
+   "CONSTRAINT UQ_IndCust_NationalID UNIQUE (NationalID)",
+   "CONSTRAINT FK_IndCust_Customer FOREIGN KEY (CustomerID) REFERENCES Customer(CustomerID) ON DELETE CASCADE",
+   "CONSTRAINT CK_IndCust_NationalID CHECK (NationalID COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^0-9]%' AND LEN(NationalID)=10)",
+   "CONSTRAINT CK_IndCust_Gender CHECK (Gender IN (N'مرد', N'زن'))"
+  ]
+ },
+ "OrganizationCustomer": {
+  "cols": [
+   {
+    "name": "CustomerID",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "RegNo",
+    "type": "VARCHAR(20)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "CompanyName",
+    "type": "NVARCHAR(150)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "NationalCompanyID",
+    "type": "CHAR(11)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "EconomicCode",
+    "type": "VARCHAR(14)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Representative",
+    "type": "NVARCHAR(100)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "ActivityType",
+    "type": "NVARCHAR(50)",
+    "null": "NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT PK_OrganizationCustomer PRIMARY KEY (CustomerID)",
+   "CONSTRAINT UQ_OrgCust_RegNo UNIQUE (RegNo)",
+   "CONSTRAINT UQ_OrgCust_NationalID UNIQUE (NationalCompanyID)",
+   "CONSTRAINT UQ_OrgCust_EconomicCode UNIQUE (EconomicCode)",
+   "CONSTRAINT FK_OrgCust_Customer FOREIGN KEY (CustomerID) REFERENCES Customer(CustomerID) ON DELETE CASCADE"
+  ]
+ },
+ "Tariff": {
+  "cols": [
+   {
+    "name": "TariffID",
+    "type": "INT IDENTITY(1,1)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Title",
+    "type": "NVARCHAR(100)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "BoxSize",
+    "type": "NVARCHAR(10)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "AnnualFee",
+    "type": "DECIMAL(15,0)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Deposit",
+    "type": "DECIMAL(15,0)",
+    "null": "NOT NULL",
+    "default": "0"
+   },
+   {
+    "name": "DiscountPercent",
+    "type": "DECIMAL(5,2)",
+    "null": "NOT NULL",
+    "default": "0"
+   },
+   {
+    "name": "ValidFrom",
+    "type": "DATE",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "ValidTo",
+    "type": "DATE",
+    "null": "NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT DF_Tariff_Deposit DEFAULT 0",
+   "CONSTRAINT DF_Tariff_Discount DEFAULT 0",
+   "CONSTRAINT PK_Tariff PRIMARY KEY (TariffID)",
+   "CONSTRAINT UQ_Tariff_SizeDate UNIQUE (BoxSize, ValidFrom)",
+   "CONSTRAINT CK_Tariff_Size CHECK (BoxSize IN (N'کوچک', N'متوسط', N'بزرگ'))",
+   "CONSTRAINT CK_Tariff_Fee CHECK (AnnualFee > 0 AND Deposit >= 0)",
+   "CONSTRAINT CK_Tariff_Discount CHECK (DiscountPercent BETWEEN 0 AND 100)",
+   "CONSTRAINT CK_Tariff_Dates CHECK (ValidTo > ValidFrom)"
+  ]
+ },
+ "POBox": {
+  "cols": [
+   {
+    "name": "OfficeID",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "BoxNo",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Status",
+    "type": "NVARCHAR(15)",
+    "null": "NOT NULL",
+    "default": "N'آزاد'"
+   },
+   {
+    "name": "RowNo",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "ColumnNo",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "LockType",
+    "type": "NVARCHAR(20)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "InstallDate",
+    "type": "DATE",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "TariffID",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "TariffApplyDate",
+    "type": "DATE",
+    "null": "NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT DF_POBox_Status DEFAULT N'آزاد'",
+   "CONSTRAINT PK_POBox PRIMARY KEY (OfficeID, BoxNo)",
+   "CONSTRAINT UQ_POBox_Position UNIQUE (OfficeID, RowNo, ColumnNo)",
+   "CONSTRAINT FK_POBox_Office FOREIGN KEY (OfficeID) REFERENCES PostOffice(OfficeID)",
+   "CONSTRAINT FK_POBox_Tariff FOREIGN KEY (TariffID) REFERENCES Tariff(TariffID)",
+   "CONSTRAINT CK_POBox_BoxNo CHECK (BoxNo > 0 AND RowNo > 0 AND ColumnNo > 0)",
+   "CONSTRAINT CK_POBox_Status CHECK (Status IN (N'آزاد', N'اجاره‌شده', N'خراب'))"
+  ]
+ },
+ "BoxKey": {
+  "cols": [
+   {
+    "name": "OfficeID",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "BoxNo",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "KeyNo",
+    "type": "TINYINT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "SerialNo",
+    "type": "VARCHAR(30)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "KeyType",
+    "type": "NVARCHAR(5)",
+    "null": "NOT NULL",
+    "default": "N'اصلی'"
+   },
+   {
+    "name": "IssueDate",
+    "type": "DATE",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "ReturnDate",
+    "type": "DATE",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "Status",
+    "type": "NVARCHAR(15)",
+    "null": "NOT NULL",
+    "default": "N'نزد اداره'"
+   }
+  ],
+  "cons": [
+   "CONSTRAINT DF_BoxKey_Type DEFAULT N'اصلی'",
+   "CONSTRAINT DF_BoxKey_Status DEFAULT N'نزد اداره'",
+   "CONSTRAINT PK_BoxKey PRIMARY KEY (OfficeID, BoxNo, KeyNo)",
+   "CONSTRAINT UQ_BoxKey_Serial UNIQUE (SerialNo)",
+   "CONSTRAINT FK_BoxKey_POBox FOREIGN KEY (OfficeID, BoxNo) REFERENCES POBox(OfficeID, BoxNo) ON DELETE CASCADE",
+   "CONSTRAINT CK_BoxKey_Type CHECK (KeyType IN (N'اصلی', N'یدک'))",
+   "CONSTRAINT CK_BoxKey_Status CHECK (Status IN (N'نزد مشتری', N'نزد اداره', N'مفقود'))",
+   "CONSTRAINT CK_BoxKey_Dates CHECK (ReturnDate >= IssueDate)"
+  ]
+ },
+ "Rental": {
+  "cols": [
+   {
+    "name": "ContractNo",
+    "type": "INT IDENTITY(1000,1)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "CustomerID",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "OfficeID",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "BoxNo",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "StartDate",
+    "type": "DATE",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "EndDate",
+    "type": "DATE",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "ContractAmount",
+    "type": "DECIMAL(15,0)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "ContractStatus",
+    "type": "NVARCHAR(15)",
+    "null": "NOT NULL",
+    "default": "N'فعال'"
+   },
+   {
+    "name": "ClerkID",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "RegisterDate",
+    "type": "DATE",
+    "null": "NOT NULL",
+    "default": "CAST(GETDATE() AS DATE)"
+   }
+  ],
+  "cons": [
+   "CONSTRAINT DF_Rental_Status DEFAULT N'فعال'",
+   "CONSTRAINT DF_Rental_RegDate DEFAULT CAST(GETDATE() AS DATE)",
+   "CONSTRAINT PK_Rental PRIMARY KEY (ContractNo)",
+   "CONSTRAINT UQ_Rental_BoxStart UNIQUE (OfficeID, BoxNo, StartDate)",
+   "CONSTRAINT FK_Rental_Customer FOREIGN KEY (CustomerID) REFERENCES Customer(CustomerID)",
+   "CONSTRAINT FK_Rental_POBox FOREIGN KEY (OfficeID, BoxNo) REFERENCES POBox(OfficeID, BoxNo)",
+   "CONSTRAINT FK_Rental_Clerk FOREIGN KEY (ClerkID) REFERENCES Clerk(EmpID)",
+   "CONSTRAINT CK_Rental_Dates CHECK (EndDate > StartDate)",
+   "CONSTRAINT CK_Rental_Amount CHECK (ContractAmount >= 0)",
+   "CONSTRAINT CK_Rental_Status CHECK (ContractStatus IN (N'فعال', N'پایان‌یافته', N'لغوشده'))"
+  ]
+ },
+ "Payment": {
+  "cols": [
+   {
+    "name": "TrackingCode",
+    "type": "VARCHAR(30)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Amount",
+    "type": "DECIMAL(15,0)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "PayDate",
+    "type": "DATETIME2(0)",
+    "null": "NOT NULL",
+    "default": "SYSDATETIME()"
+   },
+   {
+    "name": "Method",
+    "type": "NVARCHAR(10)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "TransactionNo",
+    "type": "VARCHAR(30)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "Bank",
+    "type": "NVARCHAR(50)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "PayStatus",
+    "type": "NVARCHAR(10)",
+    "null": "NOT NULL",
+    "default": "N'موفق'"
+   },
+   {
+    "name": "ContractNo",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "InstallmentNo",
+    "type": "TINYINT",
+    "null": "NOT NULL",
+    "default": "1"
+   }
+  ],
+  "cons": [
+   "CONSTRAINT DF_Payment_Date DEFAULT SYSDATETIME()",
+   "CONSTRAINT DF_Payment_Status DEFAULT N'موفق'",
+   "CONSTRAINT DF_Payment_Inst DEFAULT 1",
+   "CONSTRAINT PK_Payment PRIMARY KEY (TrackingCode)",
+   "CONSTRAINT FK_Payment_Rental FOREIGN KEY (ContractNo) REFERENCES Rental(ContractNo)",
+   "CONSTRAINT CK_Payment_Amount CHECK (Amount > 0)",
+   "CONSTRAINT CK_Payment_Method CHECK (Method IN (N'نقدی', N'کارت', N'اینترنتی'))",
+   "CONSTRAINT CK_Payment_Status CHECK (PayStatus IN (N'موفق', N'ناموفق', N'در انتظار'))",
+   "CONSTRAINT CK_Payment_Inst CHECK (InstallmentNo >= 1)",
+   "CONSTRAINT CK_Payment_BankInfo CHECK (Method = N'نقدی' OR (Bank IS NOT NULL AND TransactionNo IS NOT NULL))"
+  ]
+ },
+ "Parcel": {
+  "cols": [
+   {
+    "name": "ParcelID",
+    "type": "VARCHAR(24)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Weight",
+    "type": "DECIMAL(8,3)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "SendDate",
+    "type": "DATE",
+    "null": "NOT NULL",
+    "default": "CAST(GETDATE() AS DATE)"
+   },
+   {
+    "name": "ReceiverName",
+    "type": "NVARCHAR(100)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "ReceiverPhone",
+    "type": "VARCHAR(15)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "ReceiverPostalCode",
+    "type": "CHAR(10)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "DeclaredValue",
+    "type": "DECIMAL(15,0)",
+    "null": "NOT NULL",
+    "default": "0"
+   },
+   {
+    "name": "Priority",
+    "type": "NVARCHAR(10)",
+    "null": "NOT NULL",
+    "default": "N'عادی'"
+   },
+   {
+    "name": "Status",
+    "type": "NVARCHAR(15)",
+    "null": "NOT NULL",
+    "default": "N'ثبت‌شده'"
+   },
+   {
+    "name": "SenderID",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "ServiceType",
+    "type": "NVARCHAR(10)",
+    "null": "NOT NULL",
+    "default": "N'عادی'"
+   },
+   {
+    "name": "RegisterDate",
+    "type": "DATETIME2(0)",
+    "null": "NOT NULL",
+    "default": "SYSDATETIME()"
+   },
+   {
+    "name": "MailmanID",
+    "type": "INT",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "OfficeID",
+    "type": "INT",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "BoxNo",
+    "type": "INT",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "DeliveryTime",
+    "type": "DATETIME2(0)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "ReceivedBy",
+    "type": "NVARCHAR(100)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "DeliveryStatus",
+    "type": "NVARCHAR(15)",
+    "null": "NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT DF_Parcel_SendDate DEFAULT CAST(GETDATE() AS DATE)",
+   "CONSTRAINT DF_Parcel_Value DEFAULT 0",
+   "CONSTRAINT DF_Parcel_Priority DEFAULT N'عادی'",
+   "CONSTRAINT DF_Parcel_Status DEFAULT N'ثبت‌شده'",
+   "CONSTRAINT DF_Parcel_Service DEFAULT N'عادی'",
+   "CONSTRAINT DF_Parcel_RegDate DEFAULT SYSDATETIME()",
+   "CONSTRAINT PK_Parcel PRIMARY KEY (ParcelID)",
+   "CONSTRAINT FK_Parcel_Address FOREIGN KEY (ReceiverPostalCode) REFERENCES PostalAddress(PostalCode)",
+   "CONSTRAINT FK_Parcel_Sender FOREIGN KEY (SenderID) REFERENCES Customer(CustomerID)",
+   "CONSTRAINT FK_Parcel_Mailman FOREIGN KEY (MailmanID) REFERENCES Mailman(EmpID)",
+   "CONSTRAINT FK_Parcel_POBox FOREIGN KEY (OfficeID, BoxNo) REFERENCES POBox(OfficeID, BoxNo)",
+   "CONSTRAINT CK_Parcel_Weight CHECK (Weight > 0)",
+   "CONSTRAINT CK_Parcel_Value CHECK (DeclaredValue >= 0)",
+   "CONSTRAINT CK_Parcel_Priority CHECK (Priority IN (N'عادی', N'فوری'))",
+   "CONSTRAINT CK_Parcel_Status CHECK (Status IN (N'ثبت‌شده', N'در حال ارسال', N'تحویل‌شده', N'برگشتی'))",
+   "CONSTRAINT CK_Parcel_Service CHECK (ServiceType IN (N'عادی', N'سفارشی', N'پیشتاز', N'ویژه'))",
+   "CONSTRAINT CK_Parcel_DelivSt CHECK (DeliveryStatus IN (N'موفق', N'ناموفق'))",
+   "CONSTRAINT CK_Parcel_Delivery CHECK ( (MailmanID IS NULL AND OfficeID IS NULL AND BoxNo IS NULL AND DeliveryTime IS NULL) OR (MailmanID IS NOT NULL AND OfficeID IS NOT NULL AND BoxNo IS NOT NULL AND DeliveryTime IS NOT NULL))"
+  ]
+ },
+ "Letter": {
+  "cols": [
+   {
+    "name": "ParcelID",
+    "type": "VARCHAR(24)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "LetterType",
+    "type": "NVARCHAR(10)",
+    "null": "NOT NULL",
+    "default": "N'عادی'"
+   },
+   {
+    "name": "PageCount",
+    "type": "SMALLINT",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "EnvelopeSize",
+    "type": "NVARCHAR(10)",
+    "null": "NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT DF_Letter_Type DEFAULT N'عادی'",
+   "CONSTRAINT PK_Letter PRIMARY KEY (ParcelID)",
+   "CONSTRAINT FK_Letter_Parcel FOREIGN KEY (ParcelID) REFERENCES Parcel(ParcelID) ON DELETE CASCADE",
+   "CONSTRAINT CK_Letter_Type CHECK (LetterType IN (N'عادی', N'سفارشی'))",
+   "CONSTRAINT CK_Letter_Pages CHECK (PageCount > 0)"
+  ]
+ },
+ "Package": {
+  "cols": [
+   {
+    "name": "ParcelID",
+    "type": "VARCHAR(24)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Content",
+    "type": "NVARCHAR(200)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "Length",
+    "type": "DECIMAL(7,2)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Width",
+    "type": "DECIMAL(7,2)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Height",
+    "type": "DECIMAL(7,2)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "IsFragile",
+    "type": "BIT",
+    "null": "NOT NULL",
+    "default": "0"
+   },
+   {
+    "name": "PackagingType",
+    "type": "NVARCHAR(30)",
+    "null": "NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT DF_Package_Fragile DEFAULT 0",
+   "CONSTRAINT PK_Package PRIMARY KEY (ParcelID)",
+   "CONSTRAINT FK_Package_Parcel FOREIGN KEY (ParcelID) REFERENCES Parcel(ParcelID) ON DELETE CASCADE",
+   "CONSTRAINT CK_Package_Dims CHECK (Length > 0 AND Width > 0 AND Height > 0)"
+  ]
+ },
+ "TrackingEvent": {
+  "cols": [
+   {
+    "name": "ParcelID",
+    "type": "VARCHAR(24)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "EventNo",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "EventDate",
+    "type": "DATE",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "EventTime",
+    "type": "TIME(0)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Status",
+    "type": "NVARCHAR(50)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Location",
+    "type": "NVARCHAR(100)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "Description",
+    "type": "NVARCHAR(500)",
+    "null": "NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT PK_TrackingEvent PRIMARY KEY (ParcelID, EventNo)",
+   "CONSTRAINT UQ_TrackingEvent_Time UNIQUE (ParcelID, EventDate, EventTime)",
+   "CONSTRAINT FK_TrackingEvent_Parcel FOREIGN KEY (ParcelID) REFERENCES Parcel(ParcelID) ON DELETE CASCADE",
+   "CONSTRAINT CK_TrackingEvent_No CHECK (EventNo > 0)"
+  ]
+ },
+ "Complaint": {
+  "cols": [
+   {
+    "name": "ComplaintID",
+    "type": "INT IDENTITY(1,1)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Subject",
+    "type": "NVARCHAR(150)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Text",
+    "type": "NVARCHAR(MAX)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "RegisterDate",
+    "type": "DATETIME2(0)",
+    "null": "NOT NULL",
+    "default": "SYSDATETIME()"
+   },
+   {
+    "name": "FollowUpStatus",
+    "type": "NVARCHAR(15)",
+    "null": "NOT NULL",
+    "default": "N'باز'"
+   },
+   {
+    "name": "Priority",
+    "type": "NVARCHAR(10)",
+    "null": "NOT NULL",
+    "default": "N'عادی'"
+   },
+   {
+    "name": "Response",
+    "type": "NVARCHAR(MAX)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "ResponseDate",
+    "type": "DATETIME2(0)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "Channel",
+    "type": "NVARCHAR(10)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "CustomerID",
+    "type": "INT",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "ParcelID",
+    "type": "VARCHAR(24)",
+    "null": "NULL",
+    "default": ""
+   }
+  ],
+  "cons": [
+   "CONSTRAINT DF_Complaint_RegDate DEFAULT SYSDATETIME()",
+   "CONSTRAINT DF_Complaint_Status DEFAULT N'باز'",
+   "CONSTRAINT DF_Complaint_Prio DEFAULT N'عادی'",
+   "CONSTRAINT PK_Complaint PRIMARY KEY (ComplaintID)",
+   "CONSTRAINT FK_Complaint_Customer FOREIGN KEY (CustomerID) REFERENCES Customer(CustomerID)",
+   "CONSTRAINT FK_Complaint_Parcel FOREIGN KEY (ParcelID) REFERENCES Parcel(ParcelID)",
+   "CONSTRAINT CK_Complaint_Status CHECK (FollowUpStatus IN (N'باز', N'در حال بررسی', N'بسته'))",
+   "CONSTRAINT CK_Complaint_Priority CHECK (Priority IN (N'عادی', N'مهم', N'فوری'))",
+   "CONSTRAINT CK_Complaint_Channel CHECK (Channel IN (N'حضوری', N'تلفنی', N'اینترنتی'))",
+   "CONSTRAINT CK_Complaint_Response CHECK (ResponseDate >= RegisterDate)"
+  ]
+ },
+ "AuditLog": {
+  "cols": [
+   {
+    "name": "AuditID",
+    "type": "BIGINT IDENTITY(1,1)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "TableName",
+    "type": "NVARCHAR(128)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "Action",
+    "type": "CHAR(1)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "RecordKey",
+    "type": "NVARCHAR(100)",
+    "null": "NOT NULL",
+    "default": ""
+   },
+   {
+    "name": "OldData",
+    "type": "NVARCHAR(MAX)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "NewData",
+    "type": "NVARCHAR(MAX)",
+    "null": "NULL",
+    "default": ""
+   },
+   {
+    "name": "ChangedAt",
+    "type": "DATETIME2(0)",
+    "null": "NOT NULL",
+    "default": "SYSDATETIME()"
+   },
+   {
+    "name": "ChangedBy",
+    "type": "NVARCHAR(128)",
+    "null": "NOT NULL",
+    "default": "SUSER_SNAME()"
+   }
+  ],
+  "cons": [
+   "CONSTRAINT DF_AuditLog_ChangedAt DEFAULT SYSDATETIME()",
+   "CONSTRAINT DF_AuditLog_ChangedBy DEFAULT SUSER_SNAME()",
+   "CONSTRAINT PK_AuditLog PRIMARY KEY (AuditID)",
+   "CONSTRAINT CK_AuditLog_Action CHECK (Action IN ('I', 'U', 'D'))",
+   "CONSTRAINT CK_AuditLog_Json CHECK ((OldData IS NULL OR ISJSON(OldData) = 1) AND (NewData IS NULL OR ISJSON(NewData) = 1))"
+  ]
+ }
+}
